@@ -17,6 +17,9 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+    <!-- Compressor.js لضغط الصور -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/compressorjs/1.2.1/compressor.min.js"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -42,87 +45,65 @@
     </script>
 
     <style>
-        /* تخصيصات عامة */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; }
         ::-webkit-scrollbar-thumb { background: #15803d; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #14532d; }
         .dark ::-webkit-scrollbar-track { background: #1f2937; }
         
-        /* تأثيرات الظهور */
-        .fade-in { animation: fadeIn 0.4s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* عداد الزوار - تصميم جديد (شفاف وصغير) */
-        .odometer {
-            font-family: 'Courier New', monospace;
-            display: inline-block;
-            background: rgba(0, 0, 0, 0.4); /* خلفية شبه شفافة للأرقام */
-            color: #4ade80; /* أخضر فاتح */
-            padding: 2px 6px;
-            border-radius: 4px;
-            letter-spacing: 1px;
-            font-weight: bold;
-            font-size: 0.9rem; /* تصغير الخط */
-            direction: ltr;
-        }
-
-        /* لودر التحميل */
         .loader {
             border: 3px solid #f3f3f3;
             border-top: 3px solid #15803d;
             border-radius: 50%;
-            width: 30px;
-            height: 30px;
+            width: 40px;
+            height: 40px;
             animation: spin 1s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* تنسيق النافذة المنبثقة */
         .modal-backdrop {
-            background-color: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
         }
+        
+        /* Lightbox Styles */
+        .lightbox-open { overflow: hidden; }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 font-sans min-h-screen flex flex-col relative">
 
     <!-- شريط التنقل -->
-    <nav class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-40 border-b-4 border-brand-600">
+    <nav class="bg-white dark:bg-gray-800 shadow-lg sticky top-0 z-40 border-b-4 border-brand-600">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-20">
                 <div class="flex items-center gap-3 cursor-pointer" onclick="navTo('home')">
-                    <img src="https://upload.wikimedia.org/wikipedia/en/9/9e/Imam_Ja%27afar_Al-Sadiq_University_Logo.png" onerror="this.src='https://via.placeholder.com/60?text=IJASU'" alt="شعار الجامعة" class="h-12 w-auto object-contain hover:scale-105 transition">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/9/9e/Imam_Ja%27afar_Al-Sadiq_University_Logo.png" onerror="this.src='https://via.placeholder.com/60?text=IJASU'" alt="شعار الجامعة" class="h-12 w-auto object-contain hover:scale-105 transition transform hover:-rotate-6">
                     <div class="hidden md:block">
                         <h1 class="text-xl font-bold text-brand-800 dark:text-brand-500 leading-tight">تجمع طلاب هندسة الحاسبات</h1>
                         <p class="text-xs text-gray-500 dark:text-gray-400">جامعة الإمام جعفر الصادق (ع)</p>
                     </div>
                 </div>
 
-                <!-- القائمة الرئيسية -->
-                <div class="hidden md:flex items-center space-x-reverse space-x-2">
-                    <button onclick="navTo('home')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-medium transition">الرئيسية</button>
-                    <button onclick="navTo('files')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-medium transition">المواد الدراسية</button>
-                    <button onclick="navTo('leaderboard')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-medium transition">المتميزون</button>
-                    <button onclick="navTo('about')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-medium transition">عن المنصة</button>
+                <div class="hidden md:flex items-center space-x-reverse space-x-4">
+                    <button onclick="navTo('home')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-bold transition">الرئيسية</button>
+                    <button onclick="navTo('files')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-bold transition">المواد الدراسية</button>
+                    <button onclick="navTo('leaderboard')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-bold transition">المتميزون</button>
+                    <button onclick="navTo('about')" class="nav-btn px-3 py-2 rounded hover:text-brand-600 font-bold transition">عن المنصة</button>
                     
                     <div class="h-6 w-px bg-gray-300 dark:bg-gray-600 mx-2"></div>
 
-                    <div id="auth-buttons" class="flex gap-2 items-center">
-                        <!-- أزرار الدخول/حسابي -->
-                    </div>
+                    <div id="auth-buttons" class="flex gap-2 items-center"></div>
 
-                    <button id="theme-toggle" class="mr-2 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition border border-gray-200 dark:border-gray-600">
-                        <i class="fas fa-moon dark:hidden text-gray-500"></i>
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                        <i class="fas fa-moon dark:hidden text-gray-600"></i>
                         <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
                     </button>
                 </div>
 
-                <!-- زر القائمة للموبايل -->
-                <div class="md:hidden flex items-center gap-2">
+                <div class="md:hidden flex items-center gap-3">
                      <button id="mobile-theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
                         <i class="fas fa-adjust text-gray-600 dark:text-gray-300"></i>
                     </button>
@@ -133,12 +114,11 @@
             </div>
         </div>
         
-        <!-- قائمة الموبايل -->
         <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-800 border-t dark:border-gray-700 shadow-xl absolute w-full z-50">
             <div class="px-4 pt-2 pb-4 space-y-2">
-                <a onclick="navTo('home')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-home ml-3 w-5 text-center text-brand-500"></i> الرئيسية</a>
-                <a onclick="navTo('files')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-book ml-3 w-5 text-center text-brand-500"></i> المواد الدراسية</a>
-                <a onclick="navTo('leaderboard')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-trophy ml-3 w-5 text-center text-brand-500"></i> لوحة الشرف</a>
+                <a onclick="navTo('home')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200">الرئيسية</a>
+                <a onclick="navTo('files')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200">المواد الدراسية</a>
+                <a onclick="navTo('leaderboard')" class="block px-3 py-3 rounded-lg hover:bg-brand-50 dark:hover:bg-gray-700 cursor-pointer font-bold text-gray-700 dark:text-gray-200">لوحة الشرف</a>
                 <div id="mobile-auth-buttons" class="pt-3 border-t dark:border-gray-600"></div>
             </div>
         </div>
@@ -147,69 +127,54 @@
     <!-- المحتوى الرئيسي -->
     <main id="app-container" class="flex-grow container mx-auto px-4 py-8 relative">
         
-        <!-- عداد الزوار العائم (شفاف وصغير) -->
-        <div class="fixed bottom-4 left-4 z-50 bg-white/40 dark:bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-lg border border-gray-200/30 shadow-sm text-center hidden md:block transition hover:bg-white/60 dark:hover:bg-black/60 group">
-            <div class="text-gray-700 dark:text-gray-300 text-[10px] font-bold mb-0.5 tracking-wide group-hover:text-brand-600 transition-colors">عدد الزوار</div>
-            <div id="visitor-count" class="odometer">00000</div>
-        </div>
+        <!-- Removed Visitor Counter Div Here -->
 
-        <!-- 1. القسم الرئيسي (Home) -->
         <section id="home-section" class="space-y-10 fade-in">
-            <!-- بانر الترحيب -->
-            <div class="bg-gradient-to-l from-brand-800 to-brand-600 rounded-2xl p-8 md:p-16 text-white shadow-lg relative overflow-hidden">
-                <div class="relative z-10 max-w-3xl">
+            <div class="bg-gradient-to-r from-brand-900 to-brand-600 rounded-3xl p-8 md:p-16 text-white shadow-2xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl">
                     <h2 class="text-3xl md:text-5xl font-extrabold mb-6 leading-tight">منصة طلاب<br>هندسة الحاسبات</h2>
-                    <p class="mb-8 text-brand-100 text-lg md:text-xl font-light">المساحة الرسمية لمشاركة المصادر التعليمية، المحاضرات، والمشاريع لطلاب جامعة الإمام جعفر الصادق (ع).</p>
-                    <div class="flex gap-4">
-                        <button onclick="navTo('files')" class="bg-white text-brand-700 px-8 py-3 rounded-full font-bold hover:bg-brand-50 transition shadow-lg flex items-center gap-2">
-                            <i class="fas fa-search"></i> تصفح المكتبة
-                        </button>
-                        <button onclick="openAuthModal()" id="hero-login-btn" class="bg-brand-700/50 backdrop-blur border border-white/30 text-white px-8 py-3 rounded-full font-bold hover:bg-brand-700 transition flex items-center gap-2">
-                            <i class="fas fa-user-lock"></i> دخول الأدمن
-                        </button>
+                    <p class="mb-8 text-brand-100 text-lg md:text-xl font-light">المكان الأول لمشاركة المعرفة، المحاضرات، والصور الدراسية لطلاب جامعة الإمام جعفر الصادق (ع).</p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="navTo('files')" class="bg-white text-brand-800 px-8 py-3 rounded-full font-bold hover:bg-brand-50 transition shadow-lg flex items-center gap-2 transform hover:-translate-y-1"><i class="fas fa-layer-group"></i> تصفح المواد</button>
+                        <button onclick="openAuthModal()" id="hero-login-btn" class="bg-white/20 backdrop-blur border border-white/40 text-white px-8 py-3 rounded-full font-bold hover:bg-white/30 transition flex items-center gap-2 transform hover:-translate-y-1"><i class="fas fa-shield-alt"></i> دخول الأدمن</button>
                     </div>
                 </div>
-                <!-- أيقونات الخلفية -->
-                <i class="fas fa-laptop-code absolute -bottom-10 -left-10 text-[12rem] text-white/5 rotate-12"></i>
+                <i class="fas fa-laptop-code absolute -bottom-10 -left-10 text-[15rem] text-white/5 rotate-12"></i>
                 <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
             </div>
 
-            <!-- شريط الإحصائيات -->
-            <div class="grid grid-cols-3 gap-4 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 text-center divide-x divide-x-reverse divide-gray-100 dark:divide-gray-700">
-                <div>
-                    <span class="block text-3xl font-bold text-brand-600" id="stat-files">0</span>
-                    <span class="text-xs text-gray-500 uppercase tracking-wide">ملف تعليمي</span>
+            <div class="grid grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 text-center border-b-4 border-brand-500">
+                    <span class="block text-4xl font-bold text-brand-600 mb-1" id="stat-files">0</span>
+                    <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">صورة/ملف</span>
                 </div>
-                <div>
-                    <span class="block text-3xl font-bold text-brand-600" id="stat-students">0</span>
-                    <span class="text-xs text-gray-500 uppercase tracking-wide">طالب مسجل</span>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 text-center border-b-4 border-blue-500">
+                    <span class="block text-4xl font-bold text-blue-600 mb-1" id="stat-students">0</span>
+                    <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">طالب</span>
                 </div>
-                <div>
-                    <span class="block text-3xl font-bold text-brand-600" id="stat-posts">0</span>
-                    <span class="text-xs text-gray-500 uppercase tracking-wide">منشور</span>
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 text-center border-b-4 border-yellow-500">
+                    <span class="block text-4xl font-bold text-yellow-500 mb-1" id="stat-posts">0</span>
+                    <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">منشور</span>
                 </div>
             </div>
 
-            <!-- آخر المنشورات -->
             <div>
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 border-r-4 border-brand-500 pr-3">آخر التحديثات</h3>
-                    <button onclick="navTo('files')" class="text-brand-600 hover:text-brand-700 text-sm font-bold flex items-center gap-1">عرض الكل <i class="fas fa-arrow-left"></i></button>
+                <div class="flex items-center justify-between mb-6 border-b border-gray-200 dark:border-gray-700 pb-2">
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100"><i class="fas fa-clock text-brand-500 ml-2"></i> آخر التحديثات</h3>
+                    <button onclick="navTo('files')" class="text-brand-600 hover:text-brand-800 text-sm font-bold flex items-center gap-1">عرض الكل <i class="fas fa-arrow-left"></i></button>
                 </div>
                 
-                <div id="feed-container" class="space-y-5 max-w-4xl mx-auto">
-                    <!-- سيتم تحميل المنشورات هنا -->
-                    <div class="text-center py-12 bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-                        <div class="loader mx-auto mb-3"></div>
-                        <p class="text-gray-500 text-sm">جاري الاتصال بقاعدة البيانات...</p>
+                <div id="feed-container" class="space-y-6 max-w-4xl mx-auto">
+                    <div class="text-center py-16">
+                        <div class="loader mx-auto mb-4"></div>
+                        <p class="text-gray-500">جاري تحميل البيانات...</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 2. قسم الملفات والمواد (Files) -->
         <section id="files-section" class="hidden space-y-8 fade-in">
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border-b dark:border-gray-700 sticky top-24 z-20">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm sticky top-24 z-30 border border-gray-100 dark:border-gray-700">
                 <div class="flex flex-col md:flex-row justify-between items-center gap-4">
                     <h2 class="text-2xl font-bold text-brand-800 dark:text-brand-400 flex items-center gap-2">
                         <i class="fas fa-folder-open"></i> المكتبة الرقمية
@@ -217,10 +182,10 @@
                     
                     <div class="flex w-full md:w-auto gap-2">
                         <div class="relative flex-grow md:w-80">
-                            <input type="text" id="search-input" placeholder="ابحث عن اسم المادة أو الملف..." class="w-full pl-4 pr-10 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none transition dark:text-white">
-                            <span class="absolute right-3 top-2.5 text-gray-400"><i class="fas fa-search"></i></span>
+                            <input type="text" id="search-input" placeholder="ابحث عن مادة..." class="w-full pl-4 pr-10 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition dark:text-white">
+                            <span class="absolute right-3 top-3.5 text-gray-400"><i class="fas fa-search"></i></span>
                         </div>
-                        <select id="filter-category" class="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 outline-none dark:text-white">
+                        <select id="filter-category" class="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-brand-500 outline-none dark:text-white cursor-pointer">
                             <option value="all">الكل</option>
                             <option value="lectures">محاضرات</option>
                             <option value="exams">امتحانات</option>
@@ -231,143 +196,136 @@
                 </div>
             </div>
 
-            <!-- منطقة الرفع (للأدمن فقط) -->
-            <div id="admin-upload-area" class="hidden fade-in bg-white dark:bg-gray-800 border-2 border-red-100 dark:border-red-900/30 p-6 rounded-xl shadow-lg relative overflow-hidden">
-                <div class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">ADMIN ONLY</div>
-                <h3 class="font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center gap-2 text-lg">
-                    <i class="fas fa-cloud-upload-alt text-red-500"></i> إضافة محتوى جديد
+            <!-- منطقة النشر (للأدمن) -->
+            <div id="admin-upload-area" class="hidden fade-in bg-white dark:bg-gray-800 border-2 border-brand-100 dark:border-brand-900/30 p-8 rounded-3xl shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-brand-600 text-white text-xs font-bold px-4 py-1.5 rounded-bl-xl shadow-md">ADMIN ZONE</div>
+                <h3 class="font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center gap-2 text-xl">
+                    <i class="fas fa-pen-nib text-brand-500"></i> إضافة محتوى جديد
                 </h3>
                 
-                <form id="post-form" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <input type="text" id="post-title" placeholder="عنوان المحاضرة / المادة" class="w-full p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-red-500 outline-none" required>
-                        <select id="post-category" class="w-full p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-red-500 outline-none">
-                            <option value="lectures">محاضرات</option>
-                            <option value="exams">أسئلة امتحانات</option>
-                            <option value="projects">مشاريع</option>
-                            <option value="general">إعلان عام</option>
-                        </select>
+                <form id="post-form" class="space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-500 mb-1">العنوان</label>
+                            <input type="text" id="post-title" placeholder="مثال: محاضرة الشبكات الأولى" class="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-500 mb-1">التصنيف</label>
+                            <select id="post-category" class="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition cursor-pointer">
+                                <option value="general">عام</option>
+                                <option value="lectures">محاضرات</option>
+                                <option value="exams">أسئلة امتحانات</option>
+                                <option value="projects">مشاريع</option>
+                            </select>
+                        </div>
                     </div>
                     
-                    <textarea id="post-content" placeholder="وصف تفصيلي..." class="w-full p-3 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-red-500 outline-none h-24" required></textarea>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-500 mb-1">التفاصيل</label>
+                        <textarea id="post-content" placeholder="اكتب وصفاً أو ملاحظات..." class="w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none h-24 resize-none" required></textarea>
+                    </div>
                     
-                    <div class="flex items-center gap-4">
-                        <label class="flex-grow cursor-pointer border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2 text-gray-500">
-                            <i class="fas fa-folder-plus text-xl"></i> 
-                            <span id="file-label">اختيار ملفات أو صور (متعدد)</span>
-                            <input type="file" id="post-files" class="hidden" multiple onchange="updateFileLabel(this)">
+                    <div class="flex items-center gap-4 bg-gray-50 dark:bg-gray-700/30 p-4 rounded-xl border border-dashed border-gray-300 dark:border-gray-600">
+                        <label class="flex-grow cursor-pointer flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-brand-600 transition">
+                            <i class="fas fa-images text-2xl"></i>
+                            <span id="file-label" class="text-sm font-bold">اضغط لإرفاق صور (يتم ضغطها تلقائياً)</span>
+                            <input type="file" id="post-files" class="hidden" accept="image/*" multiple onchange="updateFileLabel(this)">
                         </label>
-                        <button type="submit" class="bg-red-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-red-700 shadow-lg transition">نشر</button>
+                        <button type="submit" class="bg-brand-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-brand-700 shadow-lg transition transform hover:scale-105">
+                            نشر <i class="fas fa-paper-plane mr-2"></i>
+                        </button>
                     </div>
+                    <p class="text-center text-[10px] text-gray-400">يتم ضغط الصور وحفظها داخل قاعدة البيانات مباشرة لضمان السرعة وعدم الحاجة لمساحة تخزين خارجية.</p>
                 </form>
             </div>
 
-            <!-- شبكة الملفات -->
-            <div id="files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[300px]">
-                <!-- سيتم حقن البطاقات هنا -->
-            </div>
+            <div id="files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[300px]"></div>
         </section>
 
-        <!-- 3. قسم المتميزين (Leaderboard) -->
         <section id="leaderboard-section" class="hidden fade-in max-w-5xl mx-auto">
-            <div class="text-center mb-8">
-                <span class="bg-yellow-100 text-yellow-700 text-sm font-bold px-3 py-1 rounded-full mb-2 inline-block">الأكثر نشاطاً هذا الأسبوع</span>
-                <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100">لوحة الشرف</h2>
+            <div class="text-center mb-10">
+                <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full border border-yellow-200">Top Students</span>
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mt-2">لوحة الشرف</h2>
             </div>
             
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
                 <table class="w-full text-right">
-                    <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-xs uppercase">
+                    <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-500 dark:text-gray-400 text-xs uppercase font-bold tracking-wider">
                         <tr>
-                            <th class="p-5"># الترتيب</th>
-                            <th class="p-5">اسم الطالب</th>
-                            <th class="p-5 text-center">مجموع النقاط</th>
-                            <th class="p-5 text-center">المستوى</th>
+                            <th class="p-5">#</th>
+                            <th class="p-5">الطالب</th>
+                            <th class="p-5 text-center">النقاط</th>
+                            <th class="p-5 text-center">اللقب</th>
                         </tr>
                     </thead>
-                    <tbody id="leaderboard-body" class="divide-y divide-gray-100 dark:divide-gray-700">
-                        <!-- الجدول -->
-                    </tbody>
+                    <tbody id="leaderboard-body" class="divide-y divide-gray-100 dark:divide-gray-700"></tbody>
                 </table>
             </div>
         </section>
 
-        <!-- 4. قسم من نحن -->
         <section id="about-section" class="hidden fade-in max-w-4xl mx-auto py-10">
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-10 text-center relative overflow-hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-12 text-center relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-400 to-brand-600"></div>
-                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="فريق من الطلاب" class="h-48 mx-auto mb-6 rounded-lg shadow-md object-cover">
-                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-6">عن المنصة</h2>
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80" alt="Team" class="h-48 mx-auto mb-8 rounded-2xl shadow-lg object-cover transform hover:scale-105 transition duration-500">
+                <h2 class="text-3xl font-bold text-gray-800 dark:text-white mb-4">من نحن؟</h2>
                 <p class="text-gray-600 dark:text-gray-300 leading-8 text-lg mb-8 max-w-2xl mx-auto">
                     مبادرة طلابية مستقلة من قسم هندسة الحاسبات بجامعة الإمام جعفر الصادق (ع). 
-                    هدفنا توفير بيئة تقنية حديثة لتبادل المعرفة، حيث يمكن للطلاب الوصول إلى المحاضرات والمصادر بسهولة تامة.
+                    هدفنا توفير بيئة تقنية حديثة لتبادل المعرفة والمصادر الدراسية بسهولة تامة.
                 </p>
                 <div class="flex justify-center gap-6">
-                    <a href="https://t.me/najaaf1" target="_blank" class="text-gray-400 hover:text-blue-500 transition"><i class="fab fa-telegram fa-2x"></i></a>
-                    <a href="https://instagram.com/c4man" target="_blank" class="text-gray-400 hover:text-pink-600 transition"><i class="fab fa-instagram fa-2x"></i></a>
+                    <a href="https://t.me/najaaf1" target="_blank" class="text-gray-400 hover:text-blue-500 transition transform hover:scale-110"><i class="fab fa-telegram fa-3x"></i></a>
+                    <a href="https://instagram.com/c4man" target="_blank" class="text-gray-400 hover:text-pink-600 transition transform hover:scale-110"><i class="fab fa-instagram fa-3x"></i></a>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- نافذة تسجيل الدخول العائمة (Modal) -->
+    <!-- Modal Login -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center fade-in">
-        <!-- الخلفية المظللة -->
         <div class="absolute inset-0 modal-backdrop" onclick="closeAuthModal()"></div>
-        
-        <!-- صندوق المحتوى -->
-        <div class="bg-white dark:bg-gray-800 w-full max-w-md rounded-2xl shadow-2xl relative z-10 overflow-hidden transform transition-all scale-100 mx-4">
-            <button onclick="closeAuthModal()" class="absolute top-4 left-4 text-gray-400 hover:text-red-500 transition z-20">
-                <i class="fas fa-times text-xl"></i>
-            </button>
-
-            <div class="p-8">
-                <div class="text-center mb-6">
-                    <h2 id="auth-title" class="text-2xl font-bold text-gray-800 dark:text-white">تسجيل دخول الأدمن</h2>
-                    <p class="text-sm text-gray-500 mt-1">المساحة المخصصة لإدارة المنصة</p>
-                </div>
-
-                <form id="auth-form" class="space-y-4">
-                    <!-- حقل الاسم مخفي افتراضياً لأن الدخول فقط للأدمن، لكن نحتاجه عند إنشاء حساب الأدمن الأول -->
-                    <div id="name-field" class="hidden">
-                        <label class="block text-xs font-bold text-gray-500 mb-1">الاسم</label>
-                        <input type="text" id="auth-name" class="w-full p-3 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="الاسم">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="auth-email" class="w-full p-3 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="name@example.com" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-gray-500 mb-1">كلمة المرور</label>
-                        <input type="password" id="auth-password" class="w-full p-3 rounded-lg border border-gray-200 dark:border-gray-600 dark:bg-gray-700 focus:ring-2 focus:ring-brand-500 outline-none" placeholder="••••••••" required>
-                    </div>
-
-                    <button type="submit" class="w-full bg-brand-600 text-white py-3 rounded-lg font-bold hover:bg-brand-700 transition shadow-lg mt-2">دخول</button>
-                </form>
+        <div class="bg-white dark:bg-gray-800 w-full max-w-md rounded-3xl shadow-2xl relative z-10 p-8 transform transition-all scale-100">
+            <button onclick="closeAuthModal()" class="absolute top-5 left-5 text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button>
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-4 text-brand-600 text-2xl"><i class="fas fa-user-shield"></i></div>
+                <h2 id="auth-title" class="text-2xl font-bold text-gray-800 dark:text-white">تسجيل دخول الأدمن</h2>
+                <p class="text-sm text-gray-500 mt-1">الإدارة والتحكم بالمحتوى</p>
             </div>
-            
-            <!-- شريط سفلي تجميلي -->
-            <div class="h-2 bg-gradient-to-r from-brand-500 to-brand-700 w-full"></div>
+            <form id="auth-form" class="space-y-4">
+                <div id="name-field" class="hidden">
+                    <input type="text" id="auth-name" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 outline-none focus:border-brand-500 transition" placeholder="الاسم الكامل">
+                </div>
+                <input type="email" id="auth-email" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 outline-none focus:border-brand-500 transition" placeholder="البريد الإلكتروني" required>
+                <input type="password" id="auth-password" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-600 dark:bg-gray-700 outline-none focus:border-brand-500 transition" placeholder="كلمة المرور" required>
+                <button type="submit" class="w-full bg-brand-600 text-white py-3 rounded-xl font-bold hover:bg-brand-700 transition shadow-lg mt-2">متابعة</button>
+            </form>
         </div>
     </div>
 
-    <!-- الفوتر -->
-    <footer class="bg-white dark:bg-gray-900 border-t dark:border-gray-800 py-8 mt-auto">
-        <div class="container mx-auto px-4 text-center">
-            <p class="text-gray-500 text-sm">© 2026 جميع الحقوق محفوظة | جامعة الإمام جعفر الصادق (ع)</p>
-            <p class="text-xs text-gray-400 mt-2">تم التطوير بواسطة طلاب القسم</p>
+    <!-- Lightbox Modal (تكبير الصور) -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/95 flex flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" class="max-h-[85vh] max-w-full object-contain rounded-lg shadow-2xl transform transition-transform duration-300 scale-100" onclick="event.stopPropagation()">
+        
+        <div class="absolute top-4 right-4 z-50">
+            <button class="text-white/80 hover:text-white text-4xl transition" onclick="closeLightbox()">&times;</button>
         </div>
+
+        <button id="lightbox-download" class="mt-6 bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-full font-bold shadow-lg flex items-center gap-2 transition transform hover:scale-105" onclick="event.stopPropagation(); downloadCurrentLightbox()">
+            <i class="fas fa-download"></i> تحميل الصورة
+        </button>
+    </div>
+
+    <footer class="bg-white dark:bg-gray-900 border-t dark:border-gray-800 py-8 mt-auto text-center text-gray-500 text-sm">
+        <p>© 2026 جميع الحقوق محفوظة | جامعة الإمام جعفر الصادق (ع)</p>
     </footer>
 
-    <!-- Firebase Logic -->
+    <!-- Firebase & Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc, query, orderBy, limit, increment, serverTimestamp, arrayUnion, updateDoc as updateDocField } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc, query, orderBy, limit, increment, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // NO STORAGE NEEDED - WE USE FIRESTORE FOR BASE64 IMAGES
 
         const firebaseConfig = {
             apiKey: "AIzaSyD6MRZ7d7J1333erYoBrUGqocJNdGNjB7w",
@@ -382,405 +340,93 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        const storage = getStorage(app);
 
         let currentUser = null;
         let isLoginMode = true; 
         let isAdminUser = false;
 
-        // دالة تحديث نص زر الملفات
+        // UI Helpers
         window.updateFileLabel = (input) => {
             const label = document.getElementById('file-label');
             if (input.files && input.files.length > 0) {
-                label.innerText = `${input.files.length} ملفات تم اختيارها`;
-                label.classList.add('text-brand-600', 'font-bold');
+                label.innerText = `${input.files.length} صور جاهزة للرفع`;
+                label.classList.add('text-brand-600');
             } else {
-                label.innerText = 'اختيار ملفات أو صور (متعدد)';
-                label.classList.remove('text-brand-600', 'font-bold');
+                label.innerText = 'اضغط لإرفاق صور (يتم ضغطها تلقائياً)';
+                label.classList.remove('text-brand-600');
             }
         };
 
-        // --- إدارة النافذة العائمة (Modal) ---
-        window.openAuthModal = () => {
-            document.getElementById('auth-modal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden'; 
-        };
-        
-        window.closeAuthModal = () => {
-            document.getElementById('auth-modal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
+        window.openAuthModal = () => { document.getElementById('auth-modal').classList.remove('hidden'); };
+        window.closeAuthModal = () => { document.getElementById('auth-modal').classList.add('hidden'); };
+
+        // --- Lightbox Functions ---
+        window.openLightbox = (src) => {
+            const modal = document.getElementById('lightbox-modal');
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            modal.classList.remove('hidden');
+            document.body.classList.add('lightbox-open'); // Prevent background scrolling
         };
 
-        // --- نظام الاسم الإجباري للزوار (Guest System) ---
+        window.closeLightbox = () => {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.body.classList.remove('lightbox-open');
+        };
+
+        window.downloadCurrentLightbox = () => {
+            const src = document.getElementById('lightbox-img').src;
+            window.downloadBase64(src, 'image-' + Date.now() + '.jpg');
+        };
+
+        // Helper to download Base64 image
+        window.downloadBase64 = (base64, fileName) => {
+            const link = document.createElement('a');
+            link.href = base64;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+
+        // Guest Logic
         window.checkGuestName = async () => {
             const savedName = localStorage.getItem('guestName');
-            
             if (!savedName && !currentUser) {
                 const { value: name } = await Swal.fire({
-                    title: 'أهلاً بك يا بطل!',
-                    text: 'يرجى إدخال اسمك الثلاثي للمتابعة',
+                    title: 'أهلاً بك زميلي!',
+                    text: 'اكتب اسمك الثلاثي لنبدأ',
                     input: 'text',
-                    inputPlaceholder: 'اكتب اسمك هنا...',
                     allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    confirmButtonText: 'حفظ ودخول',
+                    confirmButtonText: 'حفظ',
                     confirmButtonColor: '#16a34a',
-                    inputValidator: (value) => {
-                        if (!value) {
-                            return 'يجب كتابة الاسم للمتابعة!';
-                        }
-                    }
+                    inputValidator: (v) => !v ? 'الاسم مطلوب!' : null
                 });
-
                 if (name) {
                     localStorage.setItem('guestName', name);
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'تم الحفظ!',
-                        text: `أهلاً بك ${name} في تجمعنا`,
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
+                    Swal.fire({icon: 'success', title: 'تم الحفظ', timer: 1000, showConfirmButton: false});
                 }
             }
         };
 
-        // --- عداد الزوار ---
-        async function updateVisitorCounter() {
-            const statsRef = doc(db, "stats", "general");
-            try { 
-                await updateDoc(statsRef, { visitors: increment(1) }); 
-            } catch (error) { 
-                // إذا فشل التحديث (المستند غير موجود أو مشكلة صلاحيات)
-                try {
-                    // نحاول الإنشاء (إذا كان غير موجود)
-                    await setDoc(statsRef, { visitors: 1 }, { merge: true }); 
-                } catch (e) {
-                    // إذا فشل الإنشاء أيضاً (غالباً بسبب Permission Denied)
-                    console.log("Visitor counter read-only or permission denied.");
-                }
-            }
-            
-            try {
-                const docSnap = await getDoc(statsRef);
-                if (docSnap.exists()) {
-                    document.getElementById('visitor-count').textContent = (docSnap.data().visitors || 0).toString().padStart(5, '0');
-                }
-            } catch (e) {
-                // تجاهل خطأ القراءة إذا كانت الصلاحيات تمنع ذلك
-            }
-        }
-        updateVisitorCounter();
-
-        // --- التحقق من المستخدم (Admin Only Auth) ---
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            const adminArea = document.getElementById('admin-upload-area');
-            
-            if (user) {
-                // استخدام Try-Catch لمنع توقف الموقع إذا رفضت القاعدة القراءة
-                try {
-                    const userDoc = await getDoc(doc(db, "users", user.uid));
-                    const userData = userDoc.exists() ? userDoc.data() : {};
-                    isAdminUser = userData.isAdmin || false;
-                    updateNavUI(true, userData.name || user.email, isAdminUser);
-                } catch (e) {
-                    console.error("Profile load error (Permissions):", e);
-                    // واجهة بديلة في حال فشل القراءة
-                    updateNavUI(true, user.email, false);
-                }
-                
-                if (isAdminUser) {
-                    adminArea.classList.remove('hidden');
-                } else {
-                    adminArea.classList.add('hidden');
-                }
-                closeAuthModal();
-
-            } else {
-                isAdminUser = false;
-                updateNavUI(false);
-                adminArea.classList.add('hidden');
-                checkGuestName();
-            }
-        });
-
-        function updateNavUI(isLoggedIn, name, isAdmin) {
-            const container = document.getElementById('auth-buttons');
-            const mobileContainer = document.getElementById('mobile-auth-buttons');
-            
-            if (isLoggedIn) {
-                const badge = isAdmin ? '<span class="bg-red-500 text-white text-[10px] px-1 rounded mx-1">ADMIN</span>' : '';
-                const html = `
-                    <div class="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 rounded-full pl-1 pr-3 py-1 border border-gray-200 dark:border-gray-600">
-                        <div class="text-xs font-bold truncate max-w-[100px] text-gray-700 dark:text-gray-200">${name} ${badge}</div>
-                        <button onclick="logout()" class="w-6 h-6 rounded-full bg-white dark:bg-gray-600 text-red-500 hover:text-red-600 flex items-center justify-center transition shadow-sm" title="تسجيل خروج"><i class="fas fa-power-off text-xs"></i></button>
-                    </div>
-                `;
-                container.innerHTML = html;
-                mobileContainer.innerHTML = `
-                    <div class="flex justify-between items-center p-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                        <span class="font-bold dark:text-white">${name}</span>
-                        <button onclick="logout()" class="text-red-500 font-bold text-sm">خروج</button>
-                    </div>
-                `;
-            } else {
-                const guestName = localStorage.getItem('guestName') || 'زائر';
-                const guestHtml = `
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2 py-1 rounded border border-brand-100">${guestName}</span>
-                        <button onclick="openAuthModal()" class="bg-brand-600 text-white px-4 py-1.5 rounded-full text-xs font-bold hover:bg-brand-700 transition shadow-sm">دخول الأدمن</button>
-                    </div>
-                `;
-                container.innerHTML = guestHtml;
-                mobileContainer.innerHTML = `<button onclick="openAuthModal()" class="w-full bg-brand-600 text-white py-3 rounded-lg font-bold">دخول الأدمن</button>`;
-            }
-        }
-
-        window.logout = () => signOut(auth);
-
-        function toggleAuthMode(forceRegister = false) {
-            isLoginMode = forceRegister ? false : !isLoginMode;
-            const nameField = document.getElementById('name-field');
-            const btn = document.querySelector('#auth-form button');
-            
-            if(!isLoginMode) { // Register Mode
-                nameField.classList.remove('hidden');
-                btn.innerText = "إنشاء حساب الأدمن";
-            }
-        }
-
-        const authForm = document.getElementById('auth-form');
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value;
-            
-            const btn = authForm.querySelector('button[type="submit"]');
-            const oldText = btn.innerText;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري المعالجة...';
-            btn.disabled = true;
-
-            try {
-                if (isLoginMode) {
-                    await signInWithEmailAndPassword(auth, email, password);
-                    Swal.fire({ icon: 'success', title: 'تم الدخول بنجاح', timer: 1500, showConfirmButton: false });
-                } else {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    const isAdmin = (email.toLowerCase() === 'alikuka@admin.com');
-                    
-                    await setDoc(doc(db, "users", cred.user.uid), {
-                        name: name,
-                        email: email,
-                        isAdmin: isAdmin,
-                        points: 10,
-                        joinedAt: serverTimestamp()
-                    });
-                    await updateProfile(cred.user, { displayName: name });
-                    Swal.fire({ icon: 'success', title: 'تم إنشاء الحساب', text: isAdmin ? 'مرحباً بالأدمن!' : 'أهلاً بك', timer: 2000 });
-                }
-            } catch (error) {
-                let msg = "حدث خطأ غير متوقع";
-                let isUserNotFound = false;
-
-                if(error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
-                    msg = "البريد الإلكتروني أو كلمة المرور غير صحيحة";
-                }
-                if(error.code === 'auth/user-not-found') { 
-                    msg = "هذا الحساب غير موجود"; 
-                    isUserNotFound = true; 
-                }
-                
-                if((isUserNotFound || error.code === 'auth/invalid-credential') && email.toLowerCase() === 'alikuka@admin.com' && isLoginMode) {
-                     Swal.fire({
-                        icon: 'info',
-                        title: 'حساب الأدمن غير موجود',
-                        text: 'يجب إنشاء حساب الأدمن لأول مرة.',
-                        confirmButtonText: 'إنشاء الحساب الآن',
-                        confirmButtonColor: '#22c55e',
-                    }).then((res) => {
-                        if(res.isConfirmed) {
-                            toggleAuthMode(true); // Switch to Register
-                            document.getElementById('auth-name').value = "Admin";
-                        }
-                    });
-                } else {
-                    Swal.fire({ icon: 'error', title: 'تنبيه', text: msg });
-                }
-            } finally {
-                btn.innerText = oldText;
-                btn.disabled = false;
-            }
-        });
-
-        // --- جلب المنشورات (Posts) ---
-        async function fetchPosts() {
-            const feedContainer = document.getElementById('feed-container');
-            const gridContainer = document.getElementById('files-grid');
-            
-            const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20));
-
-            try {
-                const snapshot = await getDocs(q);
-                
-                feedContainer.innerHTML = '';
-                gridContainer.innerHTML = '';
-                
-                if (snapshot.empty) {
-                    const emptyState = `
-                        <div class="text-center py-16 col-span-full">
-                            <div class="bg-gray-100 dark:bg-gray-800 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                                <i class="fas fa-folder-open text-3xl text-gray-400"></i>
-                            </div>
-                            <h3 class="text-lg font-bold text-gray-600 dark:text-gray-300">لا توجد ملفات حالياً</h3>
-                            <p class="text-gray-400 text-sm mt-1">الموقع بانتظار المدير لرفع أول محاضرة</p>
-                        </div>
-                    `;
-                    feedContainer.innerHTML = emptyState;
-                    gridContainer.innerHTML = emptyState;
-                    
-                    document.getElementById('stat-files').innerText = '0';
-                    document.getElementById('stat-posts').innerText = '0';
-                    return;
-                }
-
-                let count = 0;
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    const id = docSnap.id;
-                    count++;
-                    
-                    feedContainer.appendChild(createFeedItem(data, id));
-                    gridContainer.appendChild(createGridItem(data, id));
+        // IMAGE COMPRESSION & CONVERSION
+        const fileToBase64 = (file) => {
+            return new Promise((resolve, reject) => {
+                new Compressor(file, {
+                    quality: 0.6, // ضغط ممتاز 60%
+                    maxWidth: 1000, // تصغير الأبعاد
+                    success(result) {
+                        const reader = new FileReader();
+                        reader.readAsDataURL(result);
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = (err) => reject(err);
+                    },
+                    error(err) { reject(err); },
                 });
+            });
+        };
 
-                document.getElementById('stat-files').innerText = count;
-                document.getElementById('stat-posts').innerText = count;
-
-            } catch (error) {
-                console.error("Error fetching:", error);
-                feedContainer.innerHTML = '<p class="text-center text-red-500">فشل تحميل البيانات</p>';
-            }
-        }
-
-        // عنصر القائمة الرئيسية
-        function createFeedItem(post, id) {
-            const div = document.createElement('div');
-            div.className = 'bg-white dark:bg-gray-800 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 mb-4 transition hover:shadow-md';
-            const date = post.createdAt ? new Date(post.createdAt.seconds * 1000).toLocaleDateString('ar-IQ') : 'الآن';
-            
-            // تحضير التعليقات
-            const commentsHtml = (post.comments || []).map(c => `
-                <div class="bg-gray-50 dark:bg-gray-700/50 p-2 rounded mb-2 text-sm">
-                    <span class="font-bold text-brand-600 text-xs block">${c.author}</span>
-                    <span class="text-gray-700 dark:text-gray-300">${c.text}</span>
-                </div>
-            `).join('');
-
-            // تحضير المرفقات (متعدد)
-            let attachmentsHtml = '';
-            const attachments = post.attachments || (post.fileUrl ? [{url: post.fileUrl, name: 'مرفق قديم', type: 'unknown'}] : []);
-
-            if (attachments.length > 0) {
-                attachmentsHtml = `<div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2">`;
-                attachments.forEach((file, idx) => {
-                    const isImage = file.type && file.type.startsWith('image/');
-                    if(isImage) {
-                         attachmentsHtml += `
-                            <a href="${file.url}" target="_blank" class="block relative group overflow-hidden rounded-lg border dark:border-gray-600">
-                                <img src="${file.url}" class="w-full h-32 object-cover transition transform group-hover:scale-110">
-                                <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                                    <i class="fas fa-search-plus text-white text-xl"></i>
-                                </div>
-                            </a>
-                        `;
-                    } else {
-                         attachmentsHtml += `
-                            <a href="${file.url}" target="_blank" onclick="incrementPoints(5)" class="flex flex-col items-center justify-center bg-gray-50 dark:bg-gray-700 p-3 rounded-lg border hover:bg-gray-100 transition text-center group">
-                                <i class="fas fa-file-alt text-3xl text-red-500 mb-2 group-hover:scale-110 transition"></i>
-                                <span class="text-xs text-gray-600 dark:text-gray-300 truncate w-full">${file.name || 'ملف مرفق'}</span>
-                            </a>
-                        `;
-                    }
-                });
-                attachmentsHtml += `</div>`;
-            }
-
-            div.innerHTML = `
-                <div class="flex items-start gap-3">
-                    <div class="bg-brand-100 text-brand-700 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">
-                        ${post.authorName ? post.authorName[0] : 'A'}
-                    </div>
-                    <div class="flex-grow">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h4 class="font-bold text-gray-900 dark:text-gray-100">${post.title}</h4>
-                                <p class="text-xs text-gray-500 mt-0.5"><i class="fas fa-user-shield ml-1"></i> Admin • ${date}</p>
-                            </div>
-                            <span class="bg-gray-100 dark:bg-gray-700 text-xs px-2 py-1 rounded text-gray-600 dark:text-gray-300">${post.category}</span>
-                        </div>
-                        
-                        <p class="text-gray-700 dark:text-gray-300 text-sm mt-3 mb-3 leading-relaxed whitespace-pre-line">${post.content}</p>
-                        
-                        ${attachmentsHtml}
-
-                        <div class="flex items-center gap-6 mt-4 pt-3 border-t dark:border-gray-700 text-gray-500 text-sm">
-                            <button onclick="likePost('${id}')" class="flex items-center gap-1 hover:text-red-500 transition group">
-                                <i class="far fa-heart group-hover:fas group-hover:scale-110 transform transition"></i> <span id="likes-${id}">${post.likes || 0}</span>
-                            </button>
-                            <button onclick="toggleComments('${id}')" class="flex items-center gap-1 hover:text-blue-500 transition">
-                                <i class="far fa-comment"></i> تعليق
-                            </button>
-                            ${(isAdminUser) ? `<button onclick="deletePost('${id}')" class="mr-auto text-red-400 hover:text-red-600"><i class="fas fa-trash"></i> حذف</button>` : ''}
-                        </div>
-
-                        <div id="comments-${id}" class="hidden mt-3 pt-3 border-t dark:border-gray-700/50">
-                            <div id="comments-list-${id}" class="max-h-40 overflow-y-auto mb-3">
-                                ${commentsHtml}
-                            </div>
-                            <form onsubmit="addComment(event, '${id}')" class="flex gap-2">
-                                <input type="text" name="guestName" value="${localStorage.getItem('guestName') || ''}" placeholder="اسمك" class="w-1/4 p-2 text-xs rounded border dark:bg-gray-700 dark:border-gray-600" required readonly>
-                                <input type="text" name="commentText" placeholder="اكتب تعليقاً..." class="flex-grow p-2 text-xs rounded border dark:bg-gray-700 dark:border-gray-600" required>
-                                <button type="submit" class="bg-brand-600 text-white px-3 py-1 rounded text-xs hover:bg-brand-700"><i class="fas fa-paper-plane"></i></button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            `;
-            return div;
-        }
-
-        function createGridItem(post, id) {
-            const div = document.createElement('div');
-            div.className = 'bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col group';
-            
-            const attachments = post.attachments || (post.fileUrl ? [{url: post.fileUrl}] : []);
-            const fileCount = attachments.length;
-            
-            div.innerHTML = `
-                <div class="h-2 bg-brand-500 w-full"></div>
-                <div class="p-5 flex-grow">
-                    <div class="flex justify-between mb-2">
-                        <span class="text-[10px] bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-600 dark:text-gray-300">${post.category}</span>
-                    </div>
-                    <h4 class="font-bold text-gray-800 dark:text-gray-100 text-lg mb-2 line-clamp-1" title="${post.title}">${post.title}</h4>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">${post.content}</p>
-                </div>
-                <div class="bg-gray-50 dark:bg-gray-700/50 p-4 flex justify-between items-center border-t dark:border-gray-700">
-                    <div class="text-xs text-gray-400 flex items-center gap-1"><i class="fas fa-heart text-red-400"></i> ${post.likes || 0}</div>
-                    
-                    ${fileCount > 0 ? `
-                        <button onclick="navTo('home')" class="text-brand-600 dark:text-brand-400 font-bold text-xs flex items-center gap-1 group-hover:translate-x-[-2px] transition-transform">
-                             <i class="fas fa-paperclip"></i> ${fileCount} مرفقات
-                        </button>
-                    ` : '<span class="text-xs text-gray-400">لا يوجد مرفقات</span>'}
-                </div>
-            `;
-            return div;
-        }
-
-        // --- نشر جديد (Admin) - FIXED PERMISSIONS HANDLING ---
+        // --- SUBMIT POST ---
         document.getElementById('post-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             if(!isAdminUser) return;
@@ -788,47 +434,33 @@
             const title = document.getElementById('post-title').value;
             const content = document.getElementById('post-content').value;
             const category = document.getElementById('post-category').value;
-            const fileInput = document.getElementById('post-files');
-            const files = fileInput.files;
+            const files = document.getElementById('post-files').files;
 
-            let loadingPopup = Swal.fire({ 
-                title: 'جاري رفع الملفات...', 
-                html: '<div class="text-sm">جاري رفع الملفات.. قد يستغرق هذا بعض الوقت حسب سرعة الانترنت.<br>يرجى عدم إغلاق الصفحة.</div>', 
-                allowOutsideClick: false, 
-                allowEscapeKey: false,
+            Swal.fire({ 
+                title: 'جاري النشر...', 
+                html: 'يتم ضغط الصور وحفظها في قاعدة البيانات...', 
                 didOpen: () => Swal.showLoading() 
             });
 
             try {
                 const attachments = [];
-
+                // Process Images
                 if (files && files.length > 0) {
                     for (let i = 0; i < files.length; i++) {
-                        const file = files[i];
-                        
-                        if(file.size > 25*1024*1024) throw new Error(`الملف "${file.name}" أكبر من 25MB`);
-                        
-                        Swal.update({ html: `جاري رفع الملف (${i+1}/${files.length}):<br><b>${file.name}</b>` });
-
-                        const storageRef = ref(storage, `uploads/${Date.now()}_${file.name}`);
-                        
-                        const snapshot = await uploadBytes(storageRef, file);
-                        const url = await getDownloadURL(snapshot.ref);
-                        
+                        const base64 = await fileToBase64(files[i]);
+                        if (base64.length > 900000) { 
+                            throw new Error(`الصورة ${files[i].name} كبيرة جداً، حاول اختيار صورة أصغر.`);
+                        }
                         attachments.push({
-                            name: file.name,
-                            url: url,
-                            type: file.type
+                            url: base64, // Stored directly as text!
+                            type: 'image/base64' 
                         });
                     }
                 }
 
-                Swal.update({ html: 'جاري حفظ المنشور...' });
-                
                 await addDoc(collection(db, "posts"), {
                     title, content, category, 
                     attachments, 
-                    fileUrl: attachments.length > 0 ? attachments[0].url : null, 
                     authorId: currentUser.uid,
                     authorName: currentUser.displayName || "Admin",
                     isAdminPost: true,
@@ -837,157 +469,230 @@
                     comments: []
                 });
 
-                Swal.fire({
-                    icon: 'success',
-                    title: 'تم النشر!',
-                    text: 'تمت العملية بنجاح.',
-                    timer: 2000,
-                    showConfirmButton: false
-                });
-                
+                Swal.fire('تم النشر!', 'تمت إضافة المنشور بنجاح', 'success');
                 e.target.reset();
-                document.getElementById('file-label').innerText = 'اختيار ملفات أو صور (متعدد)';
+                document.getElementById('file-label').innerText = 'اضغط لإرفاق صور (يتم ضغطها تلقائياً)';
                 fetchPosts();
 
             } catch (error) {
-                console.error("Upload Error:", error);
-                
-                let title = 'فشل الرفع';
-                let text = error.message;
-                
-                // رسائل خطأ توضيحية للمستخدم
-                if(error.code === 'permission-denied' || error.message.includes('insufficient permissions')) {
-                    title = 'تنبيه: قواعد الأمان';
-                    text = `
-                        يبدو أن قواعد البيانات (Firestore) ترفض الكتابة.<br>
-                        يرجى الذهاب إلى <b>Firebase Console -> Firestore Database -> Rules</b> وتعديلها للسماح بالكتابة:
-                        <br><br><code>allow read, write: if true;</code>
-                    `;
-                } else if(error.code === 'storage/unauthorized') {
-                    title = 'تنبيه: قواعد التخزين';
-                    text = 'لا تملك صلاحية الرفع على Storage. تأكد من قواعد Storage Rules.';
-                }
-
-                Swal.fire({
-                    icon: 'error',
-                    title: title,
-                    html: text, 
-                    confirmButtonText: 'حسناً'
-                });
+                console.error(error);
+                let msg = error.message;
+                if (msg.includes("permission")) msg = "قواعد البيانات مقفلة. يرجى تفعيل Firestore Rules.";
+                Swal.fire('فشل النشر', msg, 'error');
             }
         });
 
-        // --- التفاعلات (Like/Delete/Points/Comments) ---
-        window.likePost = async (id) => {
-            const el = document.getElementById(`likes-${id}`);
-            el.innerText = parseInt(el.innerText) + 1;
-            try {
-                await updateDoc(doc(db, "posts", id), { likes: increment(1) });
-            } catch(e) { console.error("Like error", e); }
-        };
-
-        window.deletePost = async (id) => {
-            const res = await Swal.fire({ title: 'حذف المنشور؟', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'حذف', cancelButtonText: 'إلغاء' });
-            if(res.isConfirmed) {
-                try {
-                    await deleteDoc(doc(db, "posts", id));
-                    fetchPosts();
-                    Swal.fire('تم الحذف', '', 'success');
-                } catch(e) {
-                    Swal.fire('خطأ', 'ليس لديك صلاحية الحذف', 'error');
-                }
-            }
-        };
-
-        window.incrementPoints = async (val) => {
-            if(currentUser) {
-                try {
-                    await updateDoc(doc(db, "users", currentUser.uid), { points: increment(val) });
-                } catch(e) {}
-            }
-        };
-
-        window.toggleComments = (id) => {
-            const el = document.getElementById(`comments-${id}`);
-            el.classList.toggle('hidden');
-        };
-
-        window.addComment = async (e, postId) => {
-            e.preventDefault();
-            
-            let guestName = localStorage.getItem('guestName');
-            if(!guestName) {
-                await checkGuestName();
-                guestName = localStorage.getItem('guestName');
-                if(!guestName) return; 
-            }
-
-            const form = e.target;
-            const text = form.commentText.value.trim();
-
-            if(!text) return;
-
-            const list = document.getElementById(`comments-list-${postId}`);
-            const tempDiv = document.createElement('div');
-            tempDiv.className = 'bg-gray-50 dark:bg-gray-700/50 p-2 rounded mb-2 text-sm';
-            tempDiv.innerHTML = `<span class="font-bold text-brand-600 text-xs block">${guestName}</span><span class="text-gray-700 dark:text-gray-300">${text}</span>`;
-            list.appendChild(tempDiv);
-            
-            form.commentText.value = '';
+        // --- Fetch & Render ---
+        async function fetchPosts() {
+            const feed = document.getElementById('feed-container');
+            const grid = document.getElementById('files-grid');
+            const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(20));
 
             try {
-                const commentData = {
-                    author: guestName,
-                    text: text,
-                    createdAt: Date.now()
-                };
-                await updateDoc(doc(db, "posts", postId), {
-                    comments: arrayUnion(commentData)
-                });
-            } catch (err) {
-                console.error("Failed to save comment", err);
-            }
-        };
-
-        window.fetchLeaderboard = async () => {
-            const tbody = document.getElementById('leaderboard-body');
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4"><div class="loader mx-auto"></div></td></tr>';
-            
-            try {
-                const snap = await getDocs(query(collection(db, "users"), orderBy("points", "desc"), limit(10)));
-                tbody.innerHTML = '';
+                const snapshot = await getDocs(q);
+                feed.innerHTML = '';
+                grid.innerHTML = '';
                 
-                if(snap.empty) {
-                    tbody.innerHTML = '<tr><td colspan="4" class="text-center p-6 text-gray-400">لا يوجد بيانات لعرضها</td></tr>';
+                if (snapshot.empty) {
+                    const empty = `<div class="text-center py-10 text-gray-400 bg-white dark:bg-gray-800 rounded-xl"><i class="fas fa-box-open text-4xl mb-2"></i><p>لا توجد منشورات حالياً</p></div>`;
+                    feed.innerHTML = empty;
+                    grid.innerHTML = empty;
                     return;
                 }
 
-                let rank = 1;
-                snap.forEach(d => {
-                    const u = d.data();
-                    let icon = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
-                    tbody.innerHTML += `
-                        <tr class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                            <td class="p-4 font-bold text-gray-600 dark:text-gray-400">${icon}</td>
-                            <td class="p-4 font-bold dark:text-white">${u.name}</td>
-                            <td class="p-4 text-center font-bold text-brand-600">${u.points}</td>
-                            <td class="p-4 text-center"><span class="bg-gray-100 dark:bg-gray-700 text-xs px-2 py-1 rounded">طالب</span></td>
-                        </tr>
+                let count = 0;
+                snapshot.forEach(docSnap => {
+                    const post = docSnap.data();
+                    const id = docSnap.id;
+                    count++;
+                    
+                    // Render Image Gallery
+                    const attachmentsHtml = (post.attachments || []).map(att => `
+                        <div class="relative group mt-3">
+                            <img src="${att.url}" 
+                                 onclick="openLightbox('${att.url}')"
+                                 class="w-full h-auto rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm max-h-96 object-cover bg-gray-50 dark:bg-black/50 cursor-zoom-in transition transform group-hover:brightness-90">
+                            <button onclick="downloadBase64('${att.url}', 'image-${Date.now()}.jpg')" 
+                                    class="absolute bottom-2 right-2 bg-black/60 text-white p-2 rounded-full hover:bg-black/80 transition opacity-0 group-hover:opacity-100" 
+                                    title="تحميل">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                    
+                    // Comments
+                    const commentsHtml = (post.comments || []).map(c => `
+                        <div class="bg-gray-50 dark:bg-gray-700/50 p-2.5 rounded-lg mb-2 text-sm border border-gray-100 dark:border-gray-600">
+                            <span class="font-bold text-brand-600 text-xs block mb-0.5">${c.author}</span>
+                            <span class="text-gray-700 dark:text-gray-300">${c.text}</span>
+                        </div>
+                    `).join('');
+
+                    // Feed Item
+                    feed.innerHTML += `
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6 transition hover:shadow-md">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h4 class="font-bold text-lg text-gray-900 dark:text-gray-100">${post.title}</h4>
+                                    <span class="text-xs text-gray-500">Admin • ${post.category}</span>
+                                </div>
+                                <span class="bg-brand-50 text-brand-700 text-xs px-2 py-1 rounded-full font-bold">${post.category}</span>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">${post.content}</p>
+                            ${attachmentsHtml}
+                            
+                            <div class="flex items-center gap-6 mt-5 pt-4 border-t dark:border-gray-700 text-sm text-gray-500">
+                                <button onclick="likePost('${id}')" class="flex items-center gap-1 hover:text-red-500 transition group">
+                                    <i class="far fa-heart group-hover:fas transform group-hover:scale-110"></i> ${post.likes||0}
+                                </button>
+                                <button onclick="toggleComments('${id}')" class="flex items-center gap-1 hover:text-blue-500 transition">
+                                    <i class="far fa-comment-dots"></i> تعليق
+                                </button>
+                                ${isAdminUser ? `<button onclick="deletePost('${id}')" class="mr-auto text-red-400 hover:text-red-600 transition"><i class="fas fa-trash"></i> حذف</button>` : ''}
+                            </div>
+                            <div id="comments-${id}" class="hidden mt-4 pt-2 border-t dark:border-gray-700/50">
+                                <div class="max-h-40 overflow-y-auto mb-3 custom-scrollbar">${commentsHtml}</div>
+                                <form onsubmit="addComment(event, '${id}')" class="flex gap-2">
+                                    <input type="text" name="txt" placeholder="اكتب تعليقاً..." class="flex-grow p-2 text-xs border rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:border-brand-500 outline-none" required>
+                                    <button class="bg-brand-600 text-white px-3 py-1 rounded-lg hover:bg-brand-700"><i class="fas fa-paper-plane"></i></button>
+                                </form>
+                            </div>
+                        </div>
                     `;
-                    rank++;
+
+                    // Grid Item
+                    const firstImg = post.attachments?.[0]?.url;
+                    grid.innerHTML += `
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-100 dark:border-gray-700 hover:shadow-xl transition group cursor-pointer" onclick="navTo('home')">
+                            <div class="h-32 bg-gray-100 dark:bg-gray-700 flex items-center justify-center overflow-hidden relative">
+                                ${firstImg ? `<img src="${firstImg}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">` : `<i class="fas fa-file-alt text-gray-400 text-3xl"></i>`}
+                                <div class="absolute top-2 right-2 bg-black/50 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur-sm">${post.category}</div>
+                            </div>
+                            <div class="p-4">
+                                <h4 class="font-bold text-sm text-gray-800 dark:text-gray-100 mb-1 truncate">${post.title}</h4>
+                                <div class="flex justify-between items-center text-xs text-gray-500 mt-3">
+                                    <span><i class="fas fa-heart text-red-400 mr-1"></i> ${post.likes||0}</span>
+                                    <button class="text-brand-600 font-bold hover:underline">عرض</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 });
-            } catch(e) {
-                tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4 text-red-500 text-xs">تعذر تحميل البيانات (صلاحيات)</td></tr>';
+                
+                document.getElementById('stat-files').innerText = count;
+                document.getElementById('stat-posts').innerText = count;
+
+            } catch (e) {
+                if (e.code === 'permission-denied') {
+                    feed.innerHTML = `<div class="bg-red-50 p-4 rounded-lg text-center text-red-600 text-sm">يرجى تفعيل Firestore Rules للسماح بالقراءة.</div>`;
+                }
+            }
+        }
+
+        // --- Standard Logic ---
+        window.likePost = async (id) => { try{ await updateDoc(doc(db,"posts",id),{likes:increment(1)}); }catch(e){} };
+        
+        window.deletePost = async (id) => { 
+            const r = await Swal.fire({title:'حذف المنشور؟', icon:'warning', showCancelButton:true, confirmButtonText:'نعم', cancelButtonText:'لا', confirmButtonColor: '#d33'});
+            if(r.isConfirmed) { await deleteDoc(doc(db,"posts",id)); fetchPosts(); }
+        };
+        
+        window.toggleComments = (id) => document.getElementById(`comments-${id}`).classList.toggle('hidden');
+        
+        window.addComment = async (e, id) => {
+            e.preventDefault();
+            const txt = e.target.txt.value;
+            const name = localStorage.getItem('guestName') || 'زائر';
+            try {
+                await updateDoc(doc(db,"posts",id), { comments: arrayUnion({author:name, text:txt}) });
+                e.target.txt.value = '';
+                fetchPosts();
+            } catch(e){}
+        };
+
+        // --- Auth ---
+        const toggleAuthMode = (forceRegister) => {
+            isLoginMode = forceRegister ? false : !isLoginMode;
+            if(!isLoginMode) {
+                document.getElementById('name-field').classList.remove('hidden');
+                document.querySelector('#auth-form button').innerText = "إنشاء حساب الأدمن";
             }
         };
 
-        window.navTo = (id) => {
-            ['home-section', 'files-section', 'leaderboard-section', 'about-section'].forEach(sec => {
-                document.getElementById(sec).classList.add('hidden');
-            });
-            document.getElementById(`${id}-section`).classList.remove('hidden');
-            document.getElementById('mobile-menu').classList.add('hidden');
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const pass = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value;
             
+            try {
+                if (isLoginMode) await signInWithEmailAndPassword(auth, email, pass);
+                else {
+                    const c = await createUserWithEmailAndPassword(auth, email, pass);
+                    const isAdmin = email.toLowerCase() === 'alikuka@admin.com';
+                    await setDoc(doc(db, "users", c.user.uid), { name, email, isAdmin, points:10 });
+                    await updateProfile(c.user, { displayName: name });
+                }
+                Swal.fire({icon:'success', title:'تم الدخول', timer:1000, showConfirmButton:false});
+            } catch (e) {
+                if(e.code.includes('not-found') && email === 'alikuka@admin.com') {
+                    Swal.fire({title:'الحساب غير موجود', text:'إنشاء حساب الآن؟', showCancelButton:true}).then(r=>{ if(r.isConfirmed) toggleAuthMode(true); });
+                } else Swal.fire('خطأ', e.code, 'error');
+            }
+        });
+
+        // --- Init ---
+        onAuthStateChanged(auth, async (u) => {
+            currentUser = u;
+            if(u) {
+                try {
+                    const d = await getDoc(doc(db,"users",u.uid));
+                    isAdminUser = d.exists() && d.data().isAdmin;
+                    if(isAdminUser) document.getElementById('admin-upload-area').classList.remove('hidden');
+                    updateNavUI(true, d.data().name || u.email, isAdminUser);
+                } catch(e) { updateNavUI(true, u.email, false); }
+                closeAuthModal();
+                fetchPosts(); // Refresh posts to update delete buttons based on new auth state
+            } else {
+                isAdminUser = false;
+                updateNavUI(false);
+                document.getElementById('admin-upload-area').classList.add('hidden');
+                checkGuestName();
+                fetchPosts(); // Refresh to hide delete buttons
+            }
+        });
+
+        function updateNavUI(isLoggedIn, name, isAdmin) {
+            const div = document.getElementById('auth-buttons');
+            if (isLoggedIn) {
+                div.innerHTML = `<span class="text-xs font-bold bg-gray-100 px-2 py-1 rounded">${name}</span><button onclick="logout()" class="text-red-500"><i class="fas fa-power-off"></i></button>`;
+            } else {
+                div.innerHTML = ``;
+            }
+        }
+        window.logout = () => signOut(auth);
+
+        // --- Stats & Leaderboard ---
+        async function fetchLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4"><div class="loader mx-auto"></div></td></tr>';
+            try {
+                const s = await getDocs(query(collection(db, "users"), orderBy("points", "desc"), limit(10)));
+                tbody.innerHTML = '';
+                if(s.empty) tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4">لا توجد بيانات</td></tr>';
+                let r=1;
+                s.forEach(d=>{
+                    const u=d.data();
+                    tbody.innerHTML+=`<tr class="border-b dark:border-gray-700"><td class="p-4 font-bold">#${r++}</td><td class="p-4">${u.name}</td><td class="p-4 font-bold text-brand-600">${u.points||0}</td><td class="p-4 text-center"><span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs">طالب</span></td></tr>`;
+                });
+                // Stats update (Removed as visitor counter removed)
+            } catch(e){}
+        }
+
+        window.navTo = (id) => {
+            ['home-section', 'files-section', 'leaderboard-section', 'about-section'].forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id+'-section').classList.remove('hidden');
+            document.getElementById('mobile-menu').classList.add('hidden');
             if(id === 'leaderboard') fetchLeaderboard();
             window.scrollTo(0,0);
         };
@@ -998,32 +703,11 @@
         };
         document.getElementById('theme-toggle').onclick = toggleTheme;
         document.getElementById('mobile-theme-toggle').onclick = toggleTheme;
-        
         if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
 
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            const val = e.target.value.toLowerCase();
-            const cat = document.getElementById('filter-category').value;
-            const cards = document.getElementById('files-grid').children;
-            
-            Array.from(cards).forEach(card => {
-                const title = card.querySelector('h4').innerText.toLowerCase();
-                const cardCat = card.querySelector('span').innerText;
-                const matchSearch = title.includes(val);
-                const matchCat = cat === 'all' || (cat === 'lectures' && cardCat.includes('محاضرات')) || (cat === 'exams' && cardCat.includes('امتحانات')) || (cat === 'projects' && cardCat.includes('مشاريع')) || (cat === 'general' && cardCat.includes('عام'));
-                
-                if(matchSearch && matchCat) card.classList.remove('hidden');
-                else card.classList.add('hidden');
-            });
-        });
-
-        // بدء التطبيق والتحقق من اسم الزائر
+        // Start
         fetchPosts();
-        
-        // التحقق بعد تحميل الصفحة بقليل للتأكد من عدم التداخل
-        setTimeout(() => {
-            if(!currentUser) checkGuestName();
-        }, 1000);
+        setTimeout(() => { if(!currentUser) checkGuestName(); }, 1000);
 
     </script>
 </body>
